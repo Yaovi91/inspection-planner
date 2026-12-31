@@ -4467,7 +4467,7 @@ if(document.readyState === 'loading'){
   var REMIND_EARLY_DAYS = 28;
   var REMIND_LATE_DAYS = 7;
   var REF_DAY_OF_MONTH = 15;
-  var DEFAULT_VPY = { SPK_Q1:3, SPK_DT:3, SPK_TRIM:4, SPK_DT_VA:4 };
+  var DEFAULT_VPY = { SPK_Q1:2, SPK_DT:2, SPK_TRIM:4, SPK_DT_VA:1 }; // visites/contrat par defaut (Yvan 31/12/2026) ; autres types : 1
 
   // =========================== Helpers ===========================
   function pad2(n){ return n<10?'0'+n:''+n; }
@@ -5527,7 +5527,7 @@ if(document.readyState === 'loading'){
   'use strict';
   if(window.__inspkQuickVisit) return;
 
-  var DEFAULT_N = 2;
+  var DEFAULT_BY_TYPE = { SPK_Q1:2, SPK_DT:2, SPK_TRIM:4, SPK_DT_VA:1 }, DEFAULT_N = 1; // meme table que INSPK multivisite
   var ov = null, listEl = null, searchEl = null, countEl = null, onlyId = null;
 
   function el(tag, css, txt){
@@ -5564,9 +5564,14 @@ if(document.readyState === 'loading'){
     return null;
   }
   function vDate(v){ return typeof v === 'string' ? v : (v && v.date) || ''; }
+  function siteType(s){
+    try{ if(s.interventions && s.interventions.length && s.interventions[0].type) return s.interventions[0].type; }catch(_){}
+    return s.type || '';
+  }
   function nbVisits(s){
     var n = parseInt(s.visitsPerYear, 10);
-    return (n && n > 0) ? n : DEFAULT_N;
+    if(n && n > 0) return n;
+    return DEFAULT_BY_TYPE[siteType(s)] || DEFAULT_N;
   }
   /* visites de la periode contractuelle, ordre chronologique */
   function contractVisits(s){
@@ -5642,7 +5647,7 @@ if(document.readyState === 'loading'){
     box.appendChild(head);
 
     box.appendChild(el('div','font-size:11px;color:var(--text3,#d6dae0);margin-bottom:10px;line-height:1.5;flex:none;',
-      'V1\u2011N \u2026 VN\u2011N selon le nombre de visites du contrat (2 par d\u00e9faut si inconnu). '+
+      'V1\u2011N \u2026 VN\u2011N selon le nombre de visites du contrat (si inconnu : Q1/DT 2, DT TRIM 4, autres 1). '+
       'Date en jj/mm/aa ou 6 chiffres jjmmaa, Entr\u00e9e = enregistre et passe \u00e0 la suivante. '+
       'Visite ajout\u00e9e en historique : pas d\u2019item Rapport Q1.'));
 
@@ -5703,7 +5708,7 @@ if(document.readyState === 'loading'){
     head.appendChild(el('div','flex:1;min-width:0;font-size:13px;font-weight:700;color:var(--text,#f4f6fa);'+
       'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;', s.name || '(sans nom)'));
     head.appendChild(el('span','flex:none;font-size:10px;color:var(--text2,#e9ebef);',
-      s.visitsPerYear ? (n + ' visite' + (n>1?'s':'') + '/contrat') : (DEFAULT_N + ' par d\u00e9faut')));
+      s.visitsPerYear ? (n + ' visite' + (n>1?'s':'') + '/contrat') : (n + ' par d\u00e9faut')));
     r.appendChild(head);
 
     var sub = [s.ref, s.loc].filter(Boolean).join(' \u00b7 ');
